@@ -9,6 +9,9 @@
   "main": "worker/index.js",
   // The ads API also needs two secrets, added in the Cloudflare dashboard:
   // SUPABASE_SERVICE_ROLE_KEY and ADS_ADMIN_PASSWORD (see DEPLOY.md).
+  // Without this, every deploy deletes variables added in the dashboard that
+  // were not saved as secrets.
+  "keep_vars": true,
   "vars": { "SUPABASE_URL": "https://sxkcwvkkyfezgivgeaal.supabase.co" },
   "assets": {
     "directory": "./out",
