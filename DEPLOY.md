@@ -134,6 +134,11 @@ stays closed until all of this is done:
    - `ADS_ADMIN_PASSWORD` (your own password, at least 12 characters)
 3. Open `/ads-admin/`, sign in, and save your UPI ID and a price per day.
 
+Optional phone alerts: create a bot with @BotFather on Telegram, press Start in
+it, get your own ID from @userinfobot, and add the secrets `TELEGRAM_BOT_TOKEN`
+and `TELEGRAM_CHAT_ID` to the same Worker. Test with **Send test alert** on
+`/ads-admin/`.
+
 Ads appear within about a minute of approval and stop by themselves when their
 days are over. No rebuild is needed.
 

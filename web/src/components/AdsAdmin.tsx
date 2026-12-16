@@ -327,6 +327,18 @@ export default function AdsAdmin() {
         </form>
       </details>
 
+      <h2 className="mt-10 font-serif text-xl font-bold">Phone alerts</h2>
+      <p className="mt-1 text-sm">Get a Telegram message when someone books an ad.</p>
+      <button
+        disabled={busy}
+        className={`${plain} mt-3`}
+        onClick={async () => {
+          if (await call("test-alert", {}, password)) setNotice("Sent. Check Telegram on your phone.");
+        }}
+      >
+        Send test alert
+      </button>
+
       <h2 className="mt-10 font-serif text-xl font-bold">Earlier ads</h2>
       {others.length ? (
         <ul className="mt-4 space-y-4">{others.map(card)}</ul>

@@ -1,9 +1,16 @@
 // Reader advertisements: booking, owner approval and the list of live ads.
 // Needs two secrets on the Worker: SUPABASE_SERVICE_ROLE_KEY and
 // ADS_ADMIN_PASSWORD. SUPABASE_URL is a plain variable in wrangler.jsonc.
+// Optional secrets for phone alerts: TELEGRAM_BOT_TOKEN and TELEGRAM_CHAT_ID.
 
 // Keep in step with src/lib/ads.ts and the check in db/ads.sql.
-const SLOTS = ["top", "home", "article", "bottom"];
+const SLOT_NAMES = {
+  top: "Top of every page",
+  home: "Middle of homepage",
+  article: "Inside news articles",
+  bottom: "Bottom of every page",
+};
+const SLOTS = Object.keys(SLOT_NAMES);
 const DAYS = [1, 3, 7, 15, 30];
 const BUCKET = "ad-banners";
 const MAX_BANNER = 1_500_000;
@@ -58,6 +65,50 @@ async function write(env, method, query, row) {
 const imageUrl = (env, path) =>
   `${env.SUPABASE_URL}/storage/v1/object/public/${BUCKET}/${path}`;
 
+// Tells the owner on Telegram. The advertiser's phone number stays out of it.
+async function sendTelegram(env, text) {
+  const token = (env.TELEGRAM_BOT_TOKEN ?? "").trim();
+  const chat = (env.TELEGRAM_CHAT_ID ?? "").trim();
+  if (!token || !chat) {
+    throw new Problem(503, "Set TELEGRAM_BOT_TOKEN and TELEGRAM_CHAT_ID in Cloudflare.");
+  }
+  const res = await fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      chat_id: chat,
+      text,
+      link_preview_options: { is_disabled: true },
+    }),
+    signal: AbortSignal.timeout(10_000),
+  });
+  if (!res.ok) {
+    const { description } = await res.json().catch(() => ({}));
+    throw new Problem(502, `Telegram said: ${description ?? res.status}`);
+  }
+}
+
+// A booking is already saved by now, so a failed alert is only logged.
+async function alertOwner(env, ad, origin) {
+  if (!env.TELEGRAM_BOT_TOKEN || !env.TELEGRAM_CHAT_ID) return;
+  const text = [
+    "Naya ad aaya hai",
+    "",
+    ad.business,
+    `${SLOT_NAMES[ad.slot]}, ${ad.days} din`,
+    `Rakam: ₹${ad.amount.toLocaleString("en-IN")}`,
+    `UTR: ${ad.utr}`,
+    "",
+    "UPI app mein paisa milakar yahan confirm karein:",
+    `${origin}/ads-admin/`,
+  ].join("\n");
+  try {
+    await sendTelegram(env, text);
+  } catch (err) {
+    console.error("Telegram alert failed:", err.message);
+  }
+}
+
 async function getSettings(env) {
   const [row] = await select(env, "ad_settings?id=eq.1&select=*");
   return row ?? { upi_id: "", upi_name: "", whatsapp: "", prices: {} };
@@ -110,7 +161,7 @@ function cleanLink(value) {
   throw new Problem(400, "Please check the link. Example: www.yourshop.com");
 }
 
-async function submit(request, env) {
+async function submit(request, env, ctx) {
   if (Number(request.headers.get("Content-Length") ?? 0) > MAX_BANNER + 100_000) {
     throw new Problem(413, "The banner is too large.");
   }
@@ -177,6 +228,7 @@ async function submit(request, env) {
     const [ad] = await write(env, "POST", "ads", {
       business, phone, slot, days, amount, link, utr, image_path: path,
     });
+    ctx.waitUntil(alertOwner(env, ad, new URL(request.url).origin));
     return json({ code: ad.id.slice(0, 8).toUpperCase() }, 201);
   } catch (err) {
     if (err.duplicate) throw used;
@@ -267,7 +319,7 @@ async function ownerSettings(body, env) {
 
 // ---------------------------------------------------------------- router ---
 
-export async function handleAds(request, env) {
+export async function handleAds(request, env, ctx) {
   const { pathname } = new URL(request.url);
   const route = `${request.method} ${pathname.replace(/\/$/, "")}`;
   try {
@@ -283,7 +335,7 @@ export async function handleAds(request, env) {
       case "GET /api/ads/live":
         return await live(env);
       case "POST /api/ads/submit":
-        return await submit(request, env);
+        return await submit(request, env, ctx);
       // Owner calls are all POST so the service worker never caches them.
       case "POST /api/ads/admin/list":
         await requireOwner(request, env);
@@ -294,6 +346,10 @@ export async function handleAds(request, env) {
       case "POST /api/ads/admin/settings":
         await requireOwner(request, env);
         return await ownerSettings(await request.json(), env);
+      case "POST /api/ads/admin/test-alert":
+        await requireOwner(request, env);
+        await sendTelegram(env, "Test: ad alerts chal rahe hain.");
+        return await ownerList(env);
       default:
         return json({ error: "Not found" }, 404);
     }

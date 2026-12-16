@@ -39,7 +39,9 @@ export default function PrivacyPage() {
           number, banner, link and UPI reference number you send us. We use them
           to check your payment, run your ad and contact you about it. Your
           banner, business name and link are public while the ad runs; your
-          mobile number and payment reference are not.
+          mobile number and payment reference are not. We may use a messaging
+          service to alert our team about a new booking; that alert does not
+          include your mobile number.
         </p>
 
         <h2>Cookies</h2>

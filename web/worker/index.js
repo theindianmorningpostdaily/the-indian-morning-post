@@ -12,7 +12,7 @@ const REDIRECT_HOSTS = new Set([
 ]);
 
 export default {
-  async fetch(request, env) {
+  async fetch(request, env, ctx) {
     const url = new URL(request.url);
     if (REDIRECT_HOSTS.has(url.hostname)) {
       url.protocol = "https:";
@@ -20,7 +20,7 @@ export default {
       url.port = "";
       return Response.redirect(url.toString(), 301);
     }
-    if (url.pathname.startsWith("/api/ads/")) return handleAds(request, env);
+    if (url.pathname.startsWith("/api/ads/")) return handleAds(request, env, ctx);
     return env.ASSETS.fetch(request);
   },
 };
