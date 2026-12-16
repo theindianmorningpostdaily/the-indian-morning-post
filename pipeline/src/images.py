@@ -3,16 +3,25 @@
 Primary: a REAL stock photo from Pexels (free API) — looks genuinely
 photographic, no AI distortion. We search by the AI-written `image_query`.
 
-Fallback: Pollinations.ai AI generation (free, no key) if Pexels has no key,
-returns nothing, or errors — so an article always gets an image.
+Otherwise an AI image: Cloudflare Workers AI (free daily allowance), saved to
+Supabase Storage; then Pollinations.ai if that is not set up or fails — so an
+article always gets an image.
 """
 from __future__ import annotations
+import base64
+import hashlib
+import io
 import urllib.parse
+from datetime import datetime, timezone
 
 import requests
+from PIL import Image
 from tenacity import retry, stop_after_attempt, wait_fixed
 
-from config import PEXELS_API_KEY, POLLINATIONS_API_KEY
+from config import (
+    CF_ACCOUNT_ID, CF_AI_TOKEN, DRY_RUN, PEXELS_API_KEY, POLLINATIONS_API_KEY,
+)
+from src import storage
 
 # ---------------------------------------------------------------------------
 # Primary: Pexels real stock photos
@@ -121,8 +130,54 @@ def _generate_hosted(prompt: str, seed: int, width: int = 1280,
         return None
 
 
+CF_MODEL_URL = ("https://api.cloudflare.com/client/v4/accounts/{account}"
+                "/ai/run/@cf/black-forest-labs/flux-1-schnell")
+
+
+def _crop_16_9(raw: bytes) -> bytes:
+    """The model only makes squares; the site and social cards expect 16:9."""
+    img = Image.open(io.BytesIO(raw)).convert("RGB")
+    width, height = img.size
+    target = round(width * 9 / 16)
+    if target < height:
+        top = (height - target) // 2
+        img = img.crop((0, top, width, top + target))
+    out = io.BytesIO()
+    img.save(out, "JPEG", quality=85, optimize=True, progressive=True)
+    return out.getvalue()
+
+
+def _generate_cloudflare(prompt: str, seed: int) -> str | None:
+    """Generate on Workers AI, save to Supabase Storage, return the public URL.
+    None on any problem, so the caller can fall back."""
+    if not (CF_ACCOUNT_ID and CF_AI_TOKEN) or DRY_RUN:
+        return None
+    full = prompt.strip()[:1500] + STYLE_SUFFIX
+    try:
+        resp = requests.post(
+            CF_MODEL_URL.format(account=CF_ACCOUNT_ID),
+            headers={"Authorization": f"Bearer {CF_AI_TOKEN}"},
+            json={"prompt": full, "seed": seed, "steps": 6},
+            timeout=120,
+        )
+        if resp.status_code != 200:
+            print(f"  [image] Cloudflare AI {resp.status_code}: {resp.text[:200]}")
+            return None
+        data = _crop_16_9(base64.b64decode(resp.json()["result"]["image"]))
+        name = hashlib.sha256(f"{seed}:{full}".encode()).hexdigest()[:20]
+        return storage.upload_image(
+            f"{datetime.now(timezone.utc):%Y/%m}/{name}.jpg", data)
+    except Exception as exc:
+        print(f"  [image] Cloudflare AI failed ({type(exc).__name__}: {exc})")
+        return None
+
+
 def _ai_image(prompt: str, seed: int, label: str) -> str:
-    """Clean hosted AI image when the key works, else the anonymous URL."""
+    """Cloudflare first, then the Pollinations API, then its anonymous URL."""
+    saved = _generate_cloudflare(prompt, seed)
+    if saved:
+        print(f"  [image] {label} (Cloudflare AI)")
+        return saved
     hosted = _generate_hosted(prompt, seed)
     if hosted:
         print(f"  [image] {label} (Pollinations API)")

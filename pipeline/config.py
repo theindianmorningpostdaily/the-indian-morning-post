@@ -27,6 +27,11 @@ GEMINI_MODEL = os.getenv("GEMINI_MODEL", "gemini-2.5-flash")
 
 # --- Pexels (real stock photos; optional — falls back to AI images if unset) ---
 PEXELS_API_KEY = os.getenv("PEXELS_API_KEY", "")
+# --- Cloudflare Workers AI (free daily allowance; optional) ---
+# First choice for AI images. Both values must be set, or the pipeline moves on
+# to Pollinations.
+CF_ACCOUNT_ID = os.getenv("CF_ACCOUNT_ID", "").strip()
+CF_AI_TOKEN = os.getenv("CF_AI_TOKEN", "").strip()
 # Secret (sk_) key for Pollinations. With it, AI images are generated through
 # the authenticated API and come back as clean hosted URLs; without it the
 # pipeline falls back to the anonymous URL, which carries a Pollinations logo.
