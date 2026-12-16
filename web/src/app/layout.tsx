@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import "./globals.css";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
+import AdSlot from "@/components/AdSlot";
 import BackToTop from "@/components/BackToTop";
 import SWRegister from "@/components/SWRegister";
 import OneSignalInit from "@/components/OneSignalInit";
@@ -78,7 +79,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       </head>
       <body>
         <Header />
+        <AdSlot slot="top" />
         <main className="mx-auto max-w-page px-4 py-6">{children}</main>
+        <AdSlot slot="bottom" />
         <Footer />
         <BackToTop />
         <SWRegister />

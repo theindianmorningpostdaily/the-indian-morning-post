@@ -49,7 +49,7 @@ export default function ContactPage() {
           <li><strong>Corrections:</strong> Spotted an error? Let us know and we&apos;ll review it promptly.</li>
           <li><strong>Feedback &amp; suggestions:</strong> Tell us how we can improve.</li>
           <li><strong>Story tips:</strong> Share news you think we should cover.</li>
-          <li><strong>Advertising &amp; partnerships:</strong> Interested in working with us? Get in touch.</li>
+          <li><strong>Advertising &amp; partnerships:</strong> <a href="/advertise/">Book an ad online</a> or get in touch.</li>
         </ul>
 
         <p className="text-sm text-neutral-500">

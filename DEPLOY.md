@@ -122,6 +122,23 @@ Pollinations.ai (images) needs no account.
 
 ---
 
+## 7. Reader advertisements
+
+Readers book ads at `/advertise/`; you approve them at `/ads-admin/`. Booking
+stays closed until all of this is done:
+
+1. Supabase -> **SQL Editor**: run `db/ads.sql`.
+2. Cloudflare -> Worker `the-indian-morning-post` -> **Settings -> Variables and
+   Secrets**: add two entries of type **Secret**:
+   - `SUPABASE_SERVICE_ROLE_KEY` (Supabase -> Project Settings -> API)
+   - `ADS_ADMIN_PASSWORD` (your own password, at least 12 characters)
+3. Open `/ads-admin/`, sign in, and save your UPI ID and a price per day.
+
+Ads appear within about a minute of approval and stop by themselves when their
+days are over. No rebuild is needed.
+
+---
+
 ## Cost summary
 
 | Service          | Tier      | Monthly cost |

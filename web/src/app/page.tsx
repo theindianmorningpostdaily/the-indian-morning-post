@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { getLatest, getBreaking } from "@/lib/queries";
 import { CATEGORIES, type ArticleCard as TCard } from "@/lib/types";
+import AdSlot from "@/components/AdSlot";
 import ArticleCard from "@/components/ArticleCard";
 import BreakingTicker from "@/components/BreakingTicker";
 
@@ -48,6 +49,8 @@ export default async function HomePage() {
           ))}
         </div>
       </section>
+
+      <AdSlot slot="home" />
 
       {/* Featured grid */}
       {grid.length > 0 && (

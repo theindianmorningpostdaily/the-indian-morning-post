@@ -5,6 +5,7 @@ import ReactMarkdown from "react-markdown";
 import { getArticle, getAllSlugs, getByCategory } from "@/lib/queries";
 import { SITE_NAME, SITE_URL } from "@/lib/supabase";
 import { categoryName, formatDateTime } from "@/lib/format";
+import AdSlot from "@/components/AdSlot";
 import ArticleCard from "@/components/ArticleCard";
 import ShareButtons from "@/components/ShareButtons";
 import ReadingProgress from "@/components/ReadingProgress";
@@ -181,6 +182,8 @@ export default async function ArticlePage({
       <div className="prose-article">
         <ReactMarkdown>{article.body}</ReactMarkdown>
       </div>
+
+      <AdSlot slot="article" />
 
       <div className="mt-8 border-t border-neutral-200 pt-5 dark:border-neutral-800">
         <ShareButtons

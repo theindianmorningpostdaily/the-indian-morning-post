@@ -15,7 +15,7 @@ export default function PrivacyPage() {
   return (
     <article className="mx-auto max-w-3xl py-8">
       <h1 className="font-serif text-3xl font-black sm:text-4xl">Privacy Policy</h1>
-      <p className="mt-2 text-sm text-neutral-500">Last updated: June 2026</p>
+      <p className="mt-2 text-sm text-neutral-500">Last updated: December 2026</p>
 
       <div className="prose-article mt-6">
         <p>
@@ -31,6 +31,15 @@ export default function PrivacyPage() {
           non-identifying technical information automatically — such as your
           browser type, device, approximate region, and the pages you visit —
           to understand how the site is used and to improve it.
+        </p>
+
+        <h2>Advertisers</h2>
+        <p>
+          When you book an advertisement, we store the business name, mobile
+          number, banner, link and UPI reference number you send us. We use them
+          to check your payment, run your ad and contact you about it. Your
+          banner, business name and link are public while the ad runs; your
+          mobile number and payment reference are not.
         </p>
 
         <h2>Cookies</h2>

@@ -50,6 +50,21 @@ export default function TermsPage() {
           responsible for the content, policies, or practices of those sites.
         </p>
 
+        <h2>Advertisements</h2>
+        <p>
+          You can <a href="/advertise/">book an advertisement</a> on the Site.
+          Your ad starts when we confirm your payment and runs for the number of
+          days you booked. Ads in the same place may take turns. You must have the
+          right to use everything in your banner, and it must be truthful and
+          lawful. We do not accept ads for betting, tobacco, alcohol, adult
+          content or false claims, and we may decline or remove any ad. If we
+          decline an ad before it runs, we return your payment.
+        </p>
+        <p>
+          Advertisements are labelled as such. They are the advertiser&apos;s own
+          message and are not endorsed by {SITE_NAME}.
+        </p>
+
         <h2>Limitation of Liability</h2>
         <p>
           To the maximum extent permitted by law, {SITE_NAME} shall not be liable

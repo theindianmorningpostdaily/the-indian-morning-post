@@ -58,6 +58,9 @@ export default function Footer() {
                 <Link href="/contact/" className="hover:text-accent">Contact</Link>
               </li>
               <li>
+                <Link href="/advertise/" className="hover:text-accent">Advertise</Link>
+              </li>
+              <li>
                 <Link href="/privacy/" className="hover:text-accent">Privacy Policy</Link>
               </li>
               <li>

@@ -1,6 +1,9 @@
 // Sends every visit on an old or secondary address to the same page on the
 // main domain with a permanent (301) redirect, so search engines index one
-// version of the site. Everything else is served from the static build.
+// version of the site. /api/ads/ handles reader advertisements. Everything else
+// is served from the static build.
+import { handleAds } from "./ads.js";
+
 const CANONICAL_HOST = "theindianmorningpost.online";
 
 const REDIRECT_HOSTS = new Set([
@@ -17,6 +20,7 @@ export default {
       url.port = "";
       return Response.redirect(url.toString(), 301);
     }
+    if (url.pathname.startsWith("/api/ads/")) return handleAds(request, env);
     return env.ASSETS.fetch(request);
   },
 };

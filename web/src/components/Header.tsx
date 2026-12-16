@@ -34,6 +34,7 @@ export default function Header() {
             >
               हिंदी<span className="hidden sm:inline" lang="en"> · Hindi Edition</span>
             </a>
+            <Link href="/advertise/" className="hover:text-accent">Advertise</Link>
             <Link href="/search/" className="hover:text-accent">Search</Link>
             <ThemeToggle />
           </div>
